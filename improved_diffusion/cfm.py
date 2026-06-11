@@ -43,7 +43,7 @@ class ConditionalFlowMatch(GaussianDiffusion):
         
         # CFM空间加权损失 (Spatially Weighted Loss) 结合 权重退火
         progress = getattr(self, "current_progress", 1.0)
-        target_weight = 500.0                                    # 最终的目标惩罚权重
+        target_weight = 50.0                                    # 最终的目标惩罚权重
         if progress <= 0.8:                                     # 在前 80% 的训练步数里，weight_obs 从 1.0 线性增长到 50.0
             weight_obs = 1.0 + (target_weight - 1.0) * (progress / 0.8)     # 线性插值公式: 1.0 + (目标值 - 初始值) * (当前进度 / 目标进度阶段)
         else:
