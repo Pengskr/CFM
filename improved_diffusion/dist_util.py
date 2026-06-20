@@ -7,7 +7,30 @@ import os
 import socket
 
 import blobfile as bf
-from mpi4py import MPI
+import sys
+
+try:
+    from mpi4py import MPI  # type: ignore
+except ImportError:
+    class DummyComm:
+        def __init__(self):
+            self.rank = 0
+            self.size = 1
+
+        def Get_rank(self):
+            return 0
+
+        def Get_size(self):
+            return 1
+
+        def bcast(self, val, root=0):
+            return val
+
+    class DummyMPI:
+        COMM_WORLD = DummyComm()
+
+    MPI = DummyMPI
+
 import torch as th
 import torch.distributed as dist
 
@@ -25,8 +48,14 @@ def setup_dist():
     if dist.is_initialized():
         return
 
+    if sys.platform == "win32":
+        os.environ["USE_LIBUV"] = "0"
+
     comm = MPI.COMM_WORLD
-    backend = "gloo" if not th.cuda.is_available() else "nccl"
+    if sys.platform == "win32":
+        backend = "gloo"
+    else:
+        backend = "gloo" if not th.cuda.is_available() else "nccl"
 
     if backend == "gloo":
         hostname = "localhost"
@@ -69,7 +98,7 @@ def sync_params(params):
     """
     for p in params:
         with th.no_grad():
-            dist.broadcast(p, 0)
+            dist.broadcast(p.data, 0)
 
 
 def _find_free_port():

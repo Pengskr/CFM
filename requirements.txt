@@ -1,0 +1,16 @@
+blobfile>=1.0.5
+torch
+tqdm
+torchvision
+numpy
+matplotlib
+opencv-python
+Pillow
+einops
+torchcfm
+torchdiffeq
+
+# Optional: only needed for multi-node / multi-GPU distributed training.
+# Note that installing mpi4py on Windows requires MS-MPI (Microsoft MPI) SDK installed on your system.
+# mpi4py
+

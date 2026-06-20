@@ -1,6 +1,16 @@
 from PIL import Image
 import blobfile as bf
-from mpi4py import MPI
+try:
+    from mpi4py import MPI  # type: ignore
+except ImportError:
+    class DummyComm:
+        def Get_rank(self):
+            return 0
+        def Get_size(self):
+            return 1
+    class DummyMPI:
+        COMM_WORLD = DummyComm()
+    MPI = DummyMPI
 import numpy as np
 from torch.utils.data import DataLoader, Dataset
 
